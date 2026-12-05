@@ -442,3 +442,5 @@ Nav2を無効にした状態では、この引数をtrueにしても安全ゲー
 `enable_nav2:=true slam:=True enable_slam_toolbox:=false`とし、独立SLAMとAMCLによるmap→odomの二重配信を避けます。
 
 `nav2_params_file`を独自の設定へ差し替える場合も、衝突監視の出力を`cmd_vel_safe`に合わせてください。`cmd_vel`へ直接出すと最終安全ゲートと同じトピックへ二重に配信されます。
+
+AgentのESP32通信速度は`esp_baudrate`で指定する（既定921600 bps）。ESP32ファームの通信速度と一致させる。115200 bpsのファームでは`esp_baudrate:=115200`を指定する。

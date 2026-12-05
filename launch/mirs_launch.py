@@ -103,6 +103,7 @@ def generate_launch_description():
         DeclareLaunchArgument('scan_safety_resume_distance', default_value='0.50'),
         DeclareLaunchArgument('scan_safety_forward_angle', default_value='30.0'),
         DeclareLaunchArgument('enable_parameter_publisher', default_value='true'),
+        DeclareLaunchArgument('esp_baudrate', default_value='921600'),
         DeclareLaunchArgument('enable_micro_ros', default_value='true'),
         DeclareLaunchArgument('enable_ekf_local', default_value='false'),
         DeclareLaunchArgument('enable_rviz', default_value='false'),
@@ -136,7 +137,8 @@ def generate_launch_description():
             executable='micro_ros_agent',
             name='micro_ros_agent',
             output='screen',
-            arguments=['serial', '--dev', LaunchConfiguration('esp_port'), '-v6'],
+            arguments=['serial', '--dev', LaunchConfiguration('esp_port'),
+                       '-b', LaunchConfiguration('esp_baudrate'), '-v6'],
             condition=IfCondition(LaunchConfiguration('enable_micro_ros')),
         ),
 
