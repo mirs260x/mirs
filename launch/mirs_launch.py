@@ -1,23 +1,3 @@
-# Copyright 2026 mirs260x
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in
-# all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-# THE SOFTWARE.
-
 """
 mirs_launch.py.
 
@@ -25,35 +5,13 @@ mirs_launch.py.
 直進走行や旋回走行のテストをするためにnavやslamやrvizを除いたノードをたちあげるよ
 """
 from launch import LaunchDescription
-from launch.actions import (
-    DeclareLaunchArgument,
-    ExecuteProcess,
-    IncludeLaunchDescription,
-    OpaqueFunction,
-    SetEnvironmentVariable,
-    TimerAction,
-)
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable, TimerAction
 from launch.conditions import IfCondition
-from launch.launch_description_sources import (
-    AnyLaunchDescriptionSource, PythonLaunchDescriptionSource)
+from launch.launch_description_sources import AnyLaunchDescriptionSource, PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
-
-
-def _validate_localization(context):
-    """Nav2と独立SLAMの同時起動によるmap→odomの二重配信を拒否する。"""
-    def enabled(name):
-        value = LaunchConfiguration(name).perform(context).lower()
-        return value in ('true', '1', 'yes')
-
-    if enabled('enable_nav2') and enabled('enable_slam_toolbox'):
-        raise RuntimeError(
-            'Use enable_nav2:=true slam:=True enable_slam_toolbox:=false for Nav2 SLAM; '
-            'independent SLAM and Nav2 localization would compete for map -> odom')
-    return []
-
 
 def generate_launch_description():
 
@@ -62,7 +20,6 @@ def generate_launch_description():
     nav2_bringup_pkg = FindPackageShare('nav2_bringup')
 
     return LaunchDescription([
-        # 実機ファームウェアのDDSドメインに合わせ、シミュレーションと分離する。
         SetEnvironmentVariable("ROS_DOMAIN_ID", "90"),
 
         # ファイル設定
@@ -80,25 +37,19 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'nav2_params_file',
-            default_value=PathJoinSubstitution(
-                [mirs_pkg, 'config', 'navigation', 'nav2_params.yaml'])
+            default_value=PathJoinSubstitution([mirs_pkg, 'config', 'navigation', 'nav2_params.yaml'])
         ),
         DeclareLaunchArgument(
             'slam_toolbox_config_file',
-            default_value=PathJoinSubstitution(
-                [mirs_pkg, 'config', 'slam', 'slam_toolbox_config.yaml'])
+            default_value=PathJoinSubstitution([mirs_pkg, 'config', 'slam', 'slam_toolbox_config.yaml'])
         ),
         # ポート設定
         DeclareLaunchArgument('esp_port', default_value='/dev/ttyUSB1'),
         DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0'),
         DeclareLaunchArgument('lidar_baudrate', default_value='256000'),
         DeclareLaunchArgument('lidar_frame', default_value='laser'),
-<<<<<<< HEAD
-=======
         DeclareLaunchArgument('foxglove_address', default_value='0.0.0.0'),
         DeclareLaunchArgument('foxglove_port', default_value='8765'),
->>>>>>> origin/main
-
         # 真偽値
         # simulation time
         DeclareLaunchArgument('use_sim_time', default_value='false'),
@@ -127,12 +78,7 @@ def generate_launch_description():
         DeclareLaunchArgument('enable_static_base_footprint_to_base_link_tf',
                               default_value='true'),
         DeclareLaunchArgument('enable_static_base_link_to_imu_link_tf', default_value='false'),
-<<<<<<< HEAD
-=======
         DeclareLaunchArgument('enable_foxglove_bridge', default_value='true'),
->>>>>>> origin/main
-
-        OpaqueFunction(function=_validate_localization),
         Node(
             package='mirs',
             executable='parameter_publisher',
@@ -261,8 +207,8 @@ def generate_launch_description():
             condition=IfCondition(LaunchConfiguration('enable_nav2'))
         ),
 
+        # nav2用 自動で初手の自己位置推定機能
         # AMCLを地図全体の一様分布で初期化し、2D Pose Estimateを不要にする。
-        # SLAMモードではAMCLが起動しないため呼び出さない。
         TimerAction(
             period=5.0,
             actions=[ExecuteProcess(
