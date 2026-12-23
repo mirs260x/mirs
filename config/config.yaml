@@ -2,7 +2,7 @@ parameter_publisher:
   ros__parameters:
     # ESP32に渡すためのパラメータ (ESP32既定値と一致させること)
     wheel_radius: 0.0391
-    wheel_base: 0.39
+    wheel_base: 0.630  # 左右クローラのシュー中心間距離 [m]
 
     rkp: 40.0
     rki: 150.0
