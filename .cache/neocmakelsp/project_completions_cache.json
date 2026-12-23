@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-12T17:35:42.215606247+09:00",
+  "data": {
+    "/home/sixkam/projects/mirs/ws/src/original/mirs/CMakeLists.txt": [
+      {
+        "label": "ament_cmake_LIBRARIES",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: ament_cmake"
+      },
+      {
+        "label": "ament_cmake_INCLUDE_DIRS",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: ament_cmake"
+      },
+      {
+        "label": "rclcpp_LIBRARIES",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: rclcpp"
+      },
+      {
+        "label": "rclcpp_INCLUDE_DIRS",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: rclcpp"
+      },
+      {
+        "label": "mirs_msgs_LIBRARIES",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: mirs_msgs"
+      },
+      {
+        "label": "mirs_msgs_INCLUDE_DIRS",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: mirs_msgs"
+      },
+      {
+        "label": "ament_lint_auto_LIBRARIES",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: ament_lint_auto"
+      },
+      {
+        "label": "ament_lint_auto_INCLUDE_DIRS",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: ament_lint_auto"
+      },
+      {
+        "label": "ament_cmake_pytest_LIBRARIES",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: ament_cmake_pytest"
+      },
+      {
+        "label": "ament_cmake_pytest_INCLUDE_DIRS",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: ament_cmake_pytest"
+      }
+    ]
+  }
+}
