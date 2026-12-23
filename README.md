@@ -345,7 +345,7 @@ BLE実機なしで起動する場合は `enable_ble:=false` が必須です（GA
 | `odom` | `map`（SLAM/Nav2時） | EKF（`robot_localization`） | オドメトリ原点 |
 | `base_footprint` | `odom` | EKF（`robot_localization`） | 地面投影 |
 | `base_link` | `base_footprint` | 静的TF | 機体中心 |
-| `imu_link` | `base_link` | 静的TF | IMU取付位置（xyzは実測後に更新） |
+| `imu_link` | `base_link` | 静的TF | 車体基準で前方0.200 m、地上0.170 m。base_linkからの高さは−0.072 m |
 | `laser` | `base_link` | 静的TF | LiDAR取付位置 |
 
 ### パラメータ（`config/config.yaml`）

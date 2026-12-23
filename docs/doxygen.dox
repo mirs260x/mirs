@@ -43,6 +43,8 @@
 
 - @ref test/trajectory_logic_test.py "test/trajectory_logic_test.py"
 
+- @ref src/coverage_work_phase.cpp "src/coverage_work_phase.cpp"
+
 */
 
 /** @file launch/ekf_nav_launch.py
@@ -103,4 +105,8 @@
 
 /** @file test/trajectory_logic_test.py
  * @brief ROSを起動せずに、走行軌跡を記録する処理を検証する。
+ */
+
+/** @file src/coverage_work_phase.cpp
+ * @brief 作業経路の追従中に刈取り列・折り返し・作業範囲を配信する。
  */

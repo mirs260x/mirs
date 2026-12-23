@@ -182,8 +182,9 @@ def generate_launch_description():
             executable='static_transform_publisher',
             name='base_link_to_imu_link',
             output='screen',
+            # 車体基準のIMU高さ0.170 mからbase_linkの高さ0.242 mを引く。
             arguments=[
-                '--x', '0', '--y', '0', '--z', '0.05', '--roll', '0', '--pitch',
+                '--x', '0.200', '--y', '0', '--z', '-0.072', '--roll', '0', '--pitch',
                 '0', '--yaw', '0', '--frame-id', 'base_link', '--child-frame-id', 'imu_link',
             ],
             condition=IfCondition(LaunchConfiguration('enable_static_base_link_to_imu_link_tf')),

@@ -3,7 +3,7 @@ PROJECT_NAME = "mirs"
 OUTPUT_DIRECTORY = docs/generated
 OUTPUT_LANGUAGE = Japanese
 INPUT_ENCODING = UTF-8
-INPUT = "docs/doxygen.dox" "launch/ekf_nav_launch.py" "launch/ekf_slam_launch.py" "launch/mirs_launch.py" "launch/nav_launch.py" "launch/slam_launch.py" "scripts/linear_test.py" "scripts/rotate_test.py" "scripts/trajectory_publisher.py" "src/basic_command.cpp" "src/encoder_reset.cpp" "src/parameter_publisher.cpp" "src/parameter_update.cpp" "src/reboot.cpp" "src/scan_safety_guard.cpp" "test/trajectory_logic_test.py"
+INPUT = "src/coverage_work_phase.cpp" "docs/doxygen.dox" "launch/ekf_nav_launch.py" "launch/ekf_slam_launch.py" "launch/mirs_launch.py" "launch/nav_launch.py" "launch/slam_launch.py" "scripts/linear_test.py" "scripts/rotate_test.py" "scripts/trajectory_publisher.py" "src/basic_command.cpp" "src/encoder_reset.cpp" "src/parameter_publisher.cpp" "src/parameter_update.cpp" "src/reboot.cpp" "src/scan_safety_guard.cpp" "test/trajectory_logic_test.py"
 FILE_PATTERNS = *.dox *.c *.cc *.cpp *.h *.hpp *.ino *.py *.java
 EXTENSION_MAPPING = ino=C++
 RECURSIVE = NO

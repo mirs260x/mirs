@@ -68,10 +68,11 @@ bt_navigator:
       - follow_path_error_code
       - compute_coverage_error_code
     # NOTE(Jazzy): ビルトインBTプラグインは自動ロードのため列挙しない。
-    # opennav_coverageのカスタムBTノードのみ明示登録する。
+    # 作業経路生成と草刈り区間配信用のカスタムBTノードを登録する。
     plugin_lib_names:
       - opennav_compute_complete_coverage_action_bt_node
       - opennav_cancel_complete_coverage_action_bt_node
+      - mirs_coverage_work_phase_bt_node
 
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
