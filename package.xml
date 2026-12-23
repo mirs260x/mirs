@@ -18,6 +18,8 @@
   <depend>mirs_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
+  <depend>behaviortree_cpp</depend>
+  <depend>opennav_coverage_msgs</depend>
   <depend>nav_msgs</depend>
   <exec_depend>robot_localization</exec_depend>
   <exec_depend>diagnostic_updater</exec_depend>
@@ -28,9 +30,11 @@
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
   <exec_depend>micro_ros_agent</exec_depend>
   <exec_depend>micro_ros_msgs</exec_depend>
   <exec_depend>sllidar_ros2</exec_depend>
+  <exec_depend>foxglove_bridge</exec_depend>
 
   <exec_depend>dwb_core</exec_depend>
   <exec_depend>dwb_msgs</exec_depend>
@@ -43,6 +47,7 @@
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rclpy</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

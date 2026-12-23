@@ -41,7 +41,7 @@ int main(int argc, char **argv)
 
     // 既定値は config.yaml と一致させること（単独起動時の安全側）
   node->declare_parameter("wheel_radius", 0.0391);
-  node->declare_parameter("wheel_base", 0.39);
+  node->declare_parameter("wheel_base", 0.630);
   node->declare_parameter("rkp", 40.0);
   node->declare_parameter("rki", 150.0);
   node->declare_parameter("rkd", 0.4);
