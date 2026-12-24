@@ -75,6 +75,7 @@ install(DIRECTORY
 )
 
 if(BUILD_TESTING)
+	set(ament_cmake_copyright_FOUND TRUE)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
   find_package(Python3 REQUIRED COMPONENTS Interpreter)

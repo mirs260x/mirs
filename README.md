@@ -3,58 +3,26 @@
 
 docker(仮想環境)を使うか生環境を使うか選ぶことができます。
 
-## 導入
-
-### ESP32 と LiDAR の準備
-
-ESP32には事前にmirs_espもしくはmirs_esp_pioを送信してください。
-
-LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`、…と番号が振られます。
-
-| 機器 | 既定ポート | 接続順 |
-|---|---|---|
-| LiDAR | `/dev/ttyUSB0` | 先に接続 |
-| ESP32 | `/dev/ttyUSB1` | 後に接続 |
-
-
-#### 順序を変えた場合の起動方法
-
-引数で上書きすることでポート番号にかかわらず起動できます。
-
-```bash
-# 既定どおり（LiDAR=USB0、ESP32=USB1）の場合
-ros2 launch mirs mirs.launch.py
-
-# 逆順に挿した場合（LiDAR=USB1、ESP32=USB0）の場合
-ros2 launch mirs mirs.launch.py esp_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
-```
-
 ### ワークスペースの作成とリポジトリのクローン
 
 ```bash
-mkdir -p mirs_workspace/src/original mirs_workspace/src/thirdparty
-cd mirs_workspace/src/original
+mkdir -p mirs_workspace/src/
+cd mirs_workspace/src/
 
 # 自前パッケージ一式
 # 使用する ROS 2 ディストリビューションに応じて jazzy/humble を適宜読み替えてください
 git clone https://github.com/mirs260x/mirs.git
 git clone https://github.com/mirs260x/mirs_msgs.git
-git clone https://github.com/mirs2605/ble_server.git
-git clone https://github.com/mirs2605/coverage.git
 
-cd ../thirdparty
 git clone -b jazzy https://github.com/micro-ROS/micro-ROS-Agent.git
 git clone <LiDAR用ROS 2ドライバのGit URL>
-git clone -b jazzy-v2 https://github.com/open-navigation/opennav_coverage.git
-git clone https://github.com/Fields2Cover/Fields2Cover.git
 
 cd ../..
 ```
 
 Nav2本体（`nav2_bringup` 等）は `package.xml` の依存宣言により次の `rosdep install` で入ります。
-`opennav_coverage` と `Fields2Cover` はソース配置が必要です（版は上記どおり）。
 
-### 3. ビルド
+### ビルド
 
 ```bash
 # rosdep の更新
@@ -70,7 +38,29 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### 4. 実行
+### ESP32 と LiDAR の準備
+
+ESP32には事前にmirs_espもしくはmirs_esp_pioを送信してください。
+
+LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`、…と番号が振られます。
+
+| 機器 | 既定ポート |
+|---|---|
+| LiDAR | `/dev/ttyUSB0` |
+| ESP32 | `/dev/ttyUSB1` |
+
+
+#### 順序を変えた場合の起動方法
+
+引数で上書きすることでポート番号にかかわらず起動できます。
+
+```bash
+# 逆順に挿した場合（LiDAR=USB1、ESP32=USB0）の場合
+ros2 launch mirs mirs.launch.py esp_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
+```
+
+
+### 実行
 
 まず基本的な動作を確認します。
 
@@ -195,20 +185,7 @@ Nav2は起動時にAMCLを地図全体の一様分布で自動初期化します
 2. 地図上で行きたい位置・向きをクリック＆ドラッグして指定
 3. 経路（グローバルパス／ローカルパス）が表示され、ロボットが自律的に走行を開始する
 
-### 本番一発起動（Nav2＋coverage＋BLE）
-
-清掃範囲の自動走行まで行う場合は `coverage` パッケージの本番launchを使います。
-詳細は [`coverage/README.md`](../coverage/README.md) を参照してください。
-
-```bash
-# RVizなし・BLEなしの手動テスト構成
-ros2 launch coverage production.launch.py use_rviz:=false enable_ble:=false
-```
-
-BLE実機なしで起動する場合は `enable_ble:=false` が必須です（GATT不在では
-`ble_receiver_node` が即死します）。清掃範囲は `/cleaning_zone` への投入で与えます。
-
-## API リファレンス（安定インターフェース）
+## API リファレンス
 
 このパッケージを直接編集せずに使うための契約です。下表の名前はバージョンをまたいで維持されます。
 拡張したい場合はこのAPI越しに別パッケージから利用してください。
@@ -322,23 +299,3 @@ IncludeLaunchDescription(
 - [Navigation2](https://navigation.ros.org/)
 - [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox)
 - [micro-ROS](https://micro.ros.org/)
-
-
-### 実機とGazeboの分離
-
-`mirs_launch.py`は子プロセスのROS_DOMAIN_IDを90に設定します。simulationは91を使います。
-端末でのtopic確認・rosbag記録にも対応するComposeサービス（実機は`ros`、Gazeboは`ros-simulation`）を使ってください。
-Foxgloveの待受ポートは実機8765、Gazebo8766です。同一Domain内では、一台分の機体・Nav2・地図作成のlaunchだけを起動します。
-
-速度指令は`cmd_vel_nav → cmd_vel_smoothed → cmd_vel_safe → cmd_vel`へ流れます。
-衝突監視の出力を`cmd_vel_nav`へ戻すと速度平滑化への循環が生じるため、別の名前を使います。
-`enable_scan_safety`の既定値は`enable_lidar`です。外部launchがLiDARドライバを起動する場合は、
-`enable_lidar:=false enable_scan_safety:=true`でスキャン監視を有効にできます。
-Nav2を無効にした状態では、この引数をtrueにしても安全ゲートは起動しません。
-
-`nav_launch.py`はEKFとIMU取付TFを有効にします。SLAMとNav2を使う場合は
-`enable_nav2:=true slam:=True enable_slam_toolbox:=false`とし、独立SLAMとAMCLによるmap→odomの二重配信を避けます。
-
-`nav2_params_file`を独自の設定へ差し替える場合も、衝突監視の出力を`cmd_vel_safe`に合わせてください。`cmd_vel`へ直接出すと最終安全ゲートと同じトピックへ二重に配信されます。
-
-AgentのESP32通信速度は`esp_baudrate`で指定する（既定921600 bps）。ESP32ファームの通信速度と一致させる。115200 bpsのファームでは`esp_baudrate:=115200`を指定する。
