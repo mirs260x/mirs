@@ -8,14 +8,6 @@ find_package(mirs_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
-find_package(opennav_coverage_msgs REQUIRED)
-
-add_library(mirs_coverage_work_phase_bt_node SHARED src/coverage_work_phase.cpp)
-target_compile_features(mirs_coverage_work_phase_bt_node PRIVATE cxx_std_17)
-target_compile_definitions(mirs_coverage_work_phase_bt_node PRIVATE BT_PLUGIN_EXPORT)
-ament_target_dependencies(mirs_coverage_work_phase_bt_node
-  behaviortree_cpp rclcpp geometry_msgs opennav_coverage_msgs)
-install(TARGETS mirs_coverage_work_phase_bt_node LIBRARY DESTINATION lib)
 
 add_executable(parameter_publisher src/parameter_publisher.cpp)
 ament_target_dependencies(parameter_publisher

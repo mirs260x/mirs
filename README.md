@@ -1,7 +1,4 @@
-- Ubuntu 22.04 または Ubuntu 24.04（WSL 可）
-- それぞれのUbuntu バージョンに合わせたROS2 humble / jazzy 環境 もしくはそれに準じたdocker環境 mirs_container
-
-docker(仮想環境)を使うか生環境を使うか選ぶことができます。
+- Ubuntu 22.04 (humble) または Ubuntu 24.04 (jazzy)（WSL 可）
 
 ### ワークスペースの作成とリポジトリのクローン
 
@@ -9,13 +6,13 @@ docker(仮想環境)を使うか生環境を使うか選ぶことができます
 mkdir -p mirs_workspace/src/
 cd mirs_workspace/src/
 
-# 自前パッケージ一式
-# 使用する ROS 2 ディストリビューションに応じて jazzy/humble を適宜読み替えてください
 git clone https://github.com/mirs260x/mirs.git
 git clone https://github.com/mirs260x/mirs_msgs.git
 
+# micro_rosのパッケージ
 git clone -b jazzy https://github.com/micro-ROS/micro-ROS-Agent.git
-git clone <LiDAR用ROS 2ドライバのGit URL>
+# lidarのパッケージ
+git clone https://github.com/Slamtec/sllidar_ros2.git
 
 cd ../..
 ```
@@ -50,10 +47,6 @@ LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`�
 | ESP32 | `/dev/ttyUSB1` |
 
 
-#### 順序を変えた場合の起動方法
-
-引数で上書きすることでポート番号にかかわらず起動できます。
-
 ```bash
 # 逆順に挿した場合（LiDAR=USB1、ESP32=USB0）の場合
 ros2 launch mirs mirs.launch.py esp_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
@@ -61,8 +54,6 @@ ros2 launch mirs mirs.launch.py esp_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
 
 
 ### 実行
-
-まず基本的な動作を確認します。
 
 ```bash
 # 基本的なシステム起動
@@ -128,42 +119,14 @@ ros2 run tf2_tools view_frames
 ros2 launch mirs slam_launch.py
 ```
 
-SLAM Toolboxのscan matchingとループクロージャを使って、ロボットを動かしながら地図を作成します。`slam_launch.py` はオドメトリTF用のEKFも有効にします。ループクロージャは `config/slam/slam_toolbox_config.yaml` の `do_loop_closing: true` で有効です。既走行箇所を十分に重ねて走行すると、LiDARスキャンの一致から過去の姿勢を補正します。
-
-### 地図作成（SLAM）
-
-```bash
-ros2 launch mirs mirs_launch.py enable_slam_toolbox:=true enable_rviz:=true
-```
-
-コントローラでロボットを動かしながら地図を作成します。移動中は RViz2 上でもロボットが動いていることを確認してください（地図作成には LiDAR だけでなくエンコーダの接続が必要です）。
-
-地図ができたら、以下のコマンドで保存してください。`<マップ名>` は保存したいファイル名に置き換えてください。
-運用地図は`/home/developer/ws/maps/real/`に保存します。
-パッケージの`maps/`にはサンプル`es.yaml`と`es.pgm`だけを残します。
-slam_toolbox の `/map` は Durability `Transient Local` で配信されるため、
-関数内で `map_subscribe_transient_local:=true` を付けています。
-
-```bash
-# /map が出ていることを先に確認（Hzが出なければSLAM側の問題）
-ros2 topic info /map -v
-ros2 topic hz /map
-
-# 保存（Dockerイメージの再ビルド前でも同じ場所へ保存できる）
-mkdir -p /home/developer/ws/maps/real
-ros2 run nav2_map_server map_saver_cli -f /home/developer/ws/maps/real/<マップ名> \
-  --ros-args -p map_subscribe_transient_local:=true -p save_map_timeout:=10.0
-# 再ビルド済みコンテナでは savemap <マップ名> も同じ保存先を使う
-```
-
-作成した地図をそのまま使うと正常に動作しないことがあります。ペイントアプリ等で、点のまばらな箇所を塗りつぶす、足跡を壁として誤認識した箇所を白く塗りつぶすなどの後処理を行うとよいです。
+作成した地図をそのまま使うとおそらくうまくいきません。ペイントアプリ等で、点のまばらな箇所を塗りつぶして走行不可と認識させる、足跡を壁として誤認識した箇所を白く塗りつぶすなどの処理を行うとよいです。
 
 ### 自律走行（Navigation2）
 
 保存したマップを使って、スタート地点とゴール地点を定めて自律走行させることができます。
 
 ```bash
-# サンプル地図（es.yaml）で起動する場合
+#サンプル地図で起動
 ros2 launch mirs nav_launch.py
 
 # コマンドラインでマップを指定する場合

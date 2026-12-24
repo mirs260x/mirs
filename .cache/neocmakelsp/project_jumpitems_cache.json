@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-24T15:54:26.499809633+09:00",
+  "data": {
+    "ament_cmake_copylight_FOUND": {
+      "location": {
+        "uri": "file:///home/sixkam/Projects/mirs/ws_real/src/original/mirs/CMakeLists.txt",
+        "range": {
+          "start": {
+            "line": 77,
+            "character": 5
+          },
+          "end": {
+            "line": 77,
+            "character": 32
+          }
+        }
+      },
+      "document_info": "defined variable\nfrom: /home/sixkam/Projects/mirs/ws_real/src/original/mirs/CMakeLists.txt",
+      "is_function": false
+    },
+    "ament_cmake_copyright_FOUND": {
+      "location": {
+        "uri": "file:///home/sixkam/Projects/mirs/ws_real/src/original/mirs/CMakeLists.txt",
+        "range": {
+          "start": {
+            "line": 69,
+            "character": 5
+          },
+          "end": {
+            "line": 69,
+            "character": 32
+          }
+        }
+      },
+      "document_info": "defined variable\nfrom: /home/sixkam/Projects/mirs/ws_real/src/original/mirs/CMakeLists.txt",
+      "is_function": false
+    }
+  }
+}

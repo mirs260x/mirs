@@ -25,7 +25,7 @@ def generate_launch_description():
         # ファイル設定
         DeclareLaunchArgument(
             'map',
-            default_value=PathJoinSubstitution([mirs_pkg, 'maps', 'es.yaml'])
+            default_value=PathJoinSubstitution([mirs_pkg, 'maps', 'computer_room.yaml'])
         ),
         DeclareLaunchArgument(
             'ekf_config_file',
@@ -44,8 +44,8 @@ def generate_launch_description():
             default_value=PathJoinSubstitution([mirs_pkg, 'config', 'slam', 'slam_toolbox_config.yaml'])
         ),
         # ポート設定
-        DeclareLaunchArgument('esp_port', default_value='/dev/ttyUSB1'),
         DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0'),
+        DeclareLaunchArgument('esp_port', default_value='/dev/ttyUSB1'),
         DeclareLaunchArgument('lidar_baudrate', default_value='256000'),
         DeclareLaunchArgument('lidar_frame', default_value='laser'),
         DeclareLaunchArgument('foxglove_address', default_value='0.0.0.0'),
@@ -58,9 +58,6 @@ def generate_launch_description():
         # 外部launchがLiDARドライバを持つ場合も、安全ゲートを個別に有効化できる。
         DeclareLaunchArgument('enable_scan_safety',
                               default_value=LaunchConfiguration('enable_lidar')),
-        DeclareLaunchArgument('scan_safety_stop_distance', default_value='0.35'),
-        DeclareLaunchArgument('scan_safety_resume_distance', default_value='0.50'),
-        DeclareLaunchArgument('scan_safety_forward_angle', default_value='30.0'),
         DeclareLaunchArgument('enable_parameter_publisher', default_value='true'),
         DeclareLaunchArgument('esp_baudrate', default_value='921600'),
         DeclareLaunchArgument('enable_micro_ros', default_value='true'),
@@ -71,7 +68,7 @@ def generate_launch_description():
         DeclareLaunchArgument('autostart', default_value='true'),
         DeclareLaunchArgument('slam', default_value='False'),
         DeclareLaunchArgument(
-            'enable_auto_global_localization', default_value='true',
+            'enable_auto_global_localization', default_value='false',
             description='AMCLを地図全体から自動初期化する'),
         # tf
         DeclareLaunchArgument('enable_static_base_link_to_laser_tf', default_value='true'),
@@ -169,28 +166,6 @@ def generate_launch_description():
                 'frame_id': LaunchConfiguration('lidar_frame'),
             }.items(),
             condition=IfCondition(LaunchConfiguration('enable_lidar')),
-        ),
-        Node(
-            package='mirs',
-            executable='scan_safety_guard',
-            name='scan_safety_guard',
-            output='screen',
-            parameters=[{
-                'scan_topic': '/scan',
-                'input_cmd_vel_topic': '/cmd_vel_safe',
-                'output_cmd_vel_topic': '/cmd_vel',
-                'stop_distance': ParameterValue(
-                    LaunchConfiguration('scan_safety_stop_distance'), value_type=float),
-                'resume_distance': ParameterValue(
-                    LaunchConfiguration('scan_safety_resume_distance'), value_type=float),
-                'forward_angle_deg': ParameterValue(
-                    LaunchConfiguration('scan_safety_forward_angle'), value_type=float),
-                'use_sim_time': LaunchConfiguration('use_sim_time'),
-            }],
-            condition=IfCondition(PythonExpression([
-                "'", LaunchConfiguration('enable_scan_safety'), "'.lower() == 'true' and '",
-                LaunchConfiguration('enable_nav2'), "'.lower() == 'true'",
-            ])),
         ),
         # Nav2 スタック本体の起動
         IncludeLaunchDescription(
