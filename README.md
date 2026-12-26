@@ -1,163 +1,25 @@
-# mirs
+- Ubuntu 22.04 (humble) または Ubuntu 24.04 (jazzy)（WSL 可）
 
-## 要件
-### ハードウェア
-
-- PC
-- クローラ型移動ロボット
-- ESP32
-- PWM/DIR方式モータドライバ
-- 2D LiDAR
-
-### ソフトウェア
-
-- Ubuntu 22.04 または Ubuntu 24.04（WSL 可）
-- それぞれのUbuntu バージョンに合わせたROS2 humble / jazzy 環境 もしくは mirs_container
-
-docker(仮想環境)を使うか生環境を使うか選ぶことができます。
-
-## LiDAR安全停止
-
-`mirs_launch.py` / `bringup_launch.py` では、Nav2とLiDARが有効な場合に
-`scan_safety_guard` を起動します。Nav2の `collision_monitor` 出力 `/cmd_vel_safe` を監視し、
-ゲート後の `/cmd_vel` をESP32へ送ります。Nav2を起動しない場合は監視ノードは起動せず、
-従来どおり `/cmd_vel` がESP32への指令になります。
-前方±30°の `/scan` に有効な距離があり、最小距離が0.35 m以下になるとESP32向け速度指令を
-ゼロにします。0.50 m以上まで離れると停止を解除し、直近のNav2速度指令を再び通します。
-ヒステリシス幅と前方角度は次のlaunch引数で変更できます。
+### ワークスペースの作成とリポジトリのクローン
 
 ```bash
-ros2 launch mirs mirs_launch.py \
-  enable_nav2:=true \
-  scan_safety_stop_distance:=0.35 scan_safety_resume_distance:=0.50 \
-  scan_safety_forward_angle:=30.0
-```
+mkdir -p mirs_workspace/src/
+cd mirs_workspace/src/
 
-LiDARスキャンが0.5秒以上届かない場合もゼロ指令を出します。Nav2有効時に他のノードから
-`/cmd_vel` を直接publishすると安全ゲートを迂回するため、速度指令はNav2経由で出してください。
-首振り2D LiDARでは角度ごとの距離を照合せず、現スキャンの正面角度帯を使います。検知距離・角度帯と
-実際の停止距離は、低速・無人の条件から実機で確認してください。
-
-## 導入
-
-### 1. ESP32 と LiDAR の準備
-
-ESP32 と LiDAR を、LiDAR → ESP32 の順に PC へUSB接続してください。
-ESP32には事前にmirs_espもしくはmirs_esp_pioを送信しておいてください。
-実機へ書き込む前に、ピン割り当て、エンコーダ、車輪径、トレッド幅、モーター出力、非常停止、バッテリー監視の設定を確認してください。
-
-#### micro-ROSの接続方法
-
-micro-ROS Agent はUSBシリアルとSBCのGPIO UARTのどちらでも接続できます。
-ファームウェア書き込みはUSBを使用し、Piとの実行時micro-ROS通信だけをGPIO UARTにする場合は、
-ESP32のUARTピンをPiのUARTピンに接続し、launch引数 `esp_port` でPi側のデバイスを指定します。
-この設定はPi側Agentのポートとボーレートを選ぶものです。ESP32側ファームウェアも同じUARTピンと
-ボーレートでmicro-ROSを初期化する必要があります（ファームウェアのUART設定は別途行ってください）。
-
-Pi側でシリアルポートを有効化し、ログインシェルをシリアルへ出さない設定にしてください
-（`raspi-config` の Interface Options → Serial Port で設定）。設定後、必要ならPiを再起動します。
-配線はPi TX → ESP32 RX、Pi RX ← ESP32 TX、GND共通です。両方のUARTは3.3Vです。
-PiのGPIOへ5V信号を接続しないでください。
-
-```bash
-# Pi GPIO UART（通常 /dev/serial0）、ESP32 micro-ROS側は115200 baud
-ros2 launch mirs mirs.launch.py \
-  esp_port:=/dev/serial0 esp_baudrate:=115200
-```
-
-`esp_port` と `esp_baudrate` は `slam.launch.py`、`nav.launch.py`、
-`mirs_hardware.launch.py` でも指定できます。UARTを使わずUSB接続する場合は、
-既定の `esp_port:=/dev/ttyUSB1` のまま起動できます。
-
-#### USBポート番号の考え方
-
-LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`、…と番号が振られます。
-先に挿した方が若い番号になります。本パッケージの既定値は以下の前提です。
-
-| 機器 | 既定ポート | 接続順 |
-|---|---|---|
-| LiDAR | `/dev/ttyUSB0` | 先に接続 |
-| ESP32 | `/dev/ttyUSB1` | 後に接続 |
-
-#### どちらが何番か確認する方法
-
-ケーブルを挿すたびに番号が変わることがあるため、起動前に確認してください。
-
-```bash
-# 方法1: 接続順にカーネルメッセージが出る
-dmesg | grep -E "ttyUSB|cp210x|ch341" | tail -10
-# 例: 「cp210x converter now attached to ttyUSB0」の直後に挿した機器が ttyUSB0
-
-# 方法2: 機器固有名で見分ける（抜き差しに強くおすすめ）
-ls -l /dev/serial/by-id/
-# 例:
-#   usb-<USBシリアル変換器の識別名> -> ../../ttyUSB0
-#   usb-1a86_USB_Serial-if00-port0 -> ../../ttyUSB1
-```
-
-`by-id` 名は機器ごとに固有なので、一度対応をメモしておけば毎回 `dmesg` を見る必要がなくなります。
-LiDAR側とESP32側は、USBシリアル変換器の製品名で表示されることがあります。
-
-#### 順序を変えた場合の起動方法
-
-launch ファイルを編集する必要はありません。引数で上書きしてください。
-
-```bash
-# 既定どおり（LiDAR=USB0、ESP32=USB1）の場合
-ros2 launch mirs mirs.launch.py
-
-# 逆順に挿した場合（LiDAR=USB1、ESP32=USB0）の場合
-ros2 launch mirs mirs.launch.py esp_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
-
-# by-id名で指定する場合（番号変動に強くおすすめ）
-ros2 launch mirs mirs.launch.py \
-  esp_port:=/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0 \
-  lidar_port:=/dev/serial/by-id/<LiDAR側USBシリアル変換器の識別名>
-```
-
-`XXXX` 部分は各自の環境の `ls -l /dev/serial/by-id/` 出力に読み替えてください。
-`slam.launch.py`、`nav.launch.py` でも同じ `esp_port` / `lidar_port` 引数が使えます。
-
-### 2. ワークスペースの作成とリポジトリのクローン
-
-方法A（推奨。人手・AI共通）：マニフェストから一括取得する。
-
-```bash
-mkdir -p mirs_workspace && cd mirs_workspace
-git clone https://github.com/mirs260x/mirs.git src/original/mirs
-vcs import src < src/original/mirs/workspace.repos  # 要 vcstool（pip install vcstool）
-```
-
-`workspace.repos` に全リポジトリ・配置・版が書かれている。AIエージェントに構築させる場合も、
-このファイルと各リポジトリのURLだけ渡せばよい。mirs2605/org の2件は非公開のため
-SSHの鍵認証が必要（HTTPSでは取得できない）。
-
-方法B（手動）：1件ずつcloneする。
-
-```bash
-mkdir -p mirs_workspace/src/original mirs_workspace/src/thirdparty
-cd mirs_workspace/src/original
-
-# 自前パッケージ一式
-# 使用する ROS 2 ディストリビューションに応じて jazzy/humble を適宜読み替えてください
 git clone https://github.com/mirs260x/mirs.git
 git clone https://github.com/mirs260x/mirs_msgs.git
-git clone https://github.com/mirs2605/ble_server.git
-git clone https://github.com/mirs2605/coverage.git
 
-cd ../thirdparty
+# micro_rosのパッケージ
 git clone -b jazzy https://github.com/micro-ROS/micro-ROS-Agent.git
-git clone <LiDAR用ROS 2ドライバのGit URL>
-git clone -b jazzy-v2 https://github.com/open-navigation/opennav_coverage.git
-git clone https://github.com/Fields2Cover/Fields2Cover.git
+# lidarのパッケージ
+git clone https://github.com/Slamtec/sllidar_ros2.git
 
 cd ../..
 ```
 
 Nav2本体（`nav2_bringup` 等）は `package.xml` の依存宣言により次の `rosdep install` で入ります。
-`opennav_coverage` と `Fields2Cover` はソース配置が必要です（版は上記どおり）。
 
-### 3. ビルド
+### ビルド
 
 ```bash
 # rosdep の更新
@@ -173,9 +35,25 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### 4. 実行
+### ESP32 と LiDAR の準備
 
-まず基本的な動作を確認します。
+ESP32には事前にmirs_espもしくはmirs_esp_pioを送信してください。
+
+LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`、…と番号が振られます。
+
+| 機器 | 既定ポート |
+|---|---|
+| LiDAR | `/dev/ttyUSB0` |
+| ESP32 | `/dev/ttyUSB1` |
+
+
+```bash
+# 逆順に挿した場合（LiDAR=USB1、ESP32=USB0）の場合
+ros2 launch mirs mirs.launch.py esp_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
+```
+
+
+### 実行
 
 ```bash
 # 基本的なシステム起動
@@ -184,7 +62,7 @@ ros2 launch mirs mirs.launch.py
 
 LiDAR が回転していること、ターミナル上で ESP32 との通信が表示されていることを確認してください。
 
-別のターミナルからコンテナに入り、エンコーダ値・オドメトリ値・走行試験などが正常か確認します。
+別のターミナルを起動してコンテナに入り、エンコーダ値・オドメトリ値・走行試験などが正常か確認します。
 
 PID 値の設定ファイル: `mirs_workspace/src/original/mirs/config/config.yaml`
 
@@ -202,7 +80,8 @@ ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.0, y: 0.0, z: 0.
 ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
 ```
 
-直進・回転のテストスクリプトも用意されています。
+実機を使った直進・回転のテストスクリプトも用意されています。
+メジャーなどで測定して、pid値やタイヤ径を調整しましょう。
 
 ```bash
 # 3m 直進テスト
@@ -240,42 +119,14 @@ ros2 run tf2_tools view_frames
 ros2 launch mirs slam_launch.py
 ```
 
-SLAM Toolboxのscan matchingとループクロージャを使って、ロボットを動かしながら地図を作成します。`slam_launch.py` はオドメトリTF用のEKFも有効にします。ループクロージャは `config/slam/slam_toolbox_config.yaml` の `do_loop_closing: true` で有効です。既走行箇所を十分に重ねて走行すると、LiDARスキャンの一致から過去の姿勢を補正します。
-
-### 地図作成（SLAM）
-
-```bash
-ros2 launch mirs mirs_launch.py enable_slam_toolbox:=true enable_rviz:=true
-```
-
-コントローラでロボットを動かしながら地図を作成します。移動中は RViz2 上でもロボットが動いていることを確認してください（地図作成には LiDAR だけでなくエンコーダの接続が必要です）。
-
-地図ができたら、以下のコマンドで保存してください。`<マップ名>` は保存したいファイル名に置き換えてください。
-運用地図は`/home/developer/ws/maps/real/`に保存します。
-パッケージの`maps/`にはサンプル`es.yaml`と`es.pgm`だけを残します。
-slam_toolbox の `/map` は Durability `Transient Local` で配信されるため、
-関数内で `map_subscribe_transient_local:=true` を付けています。
-
-```bash
-# /map が出ていることを先に確認（Hzが出なければSLAM側の問題）
-ros2 topic info /map -v
-ros2 topic hz /map
-
-# 保存（Dockerイメージの再ビルド前でも同じ場所へ保存できる）
-mkdir -p /home/developer/ws/maps/real
-ros2 run nav2_map_server map_saver_cli -f /home/developer/ws/maps/real/<マップ名> \
-  --ros-args -p map_subscribe_transient_local:=true -p save_map_timeout:=10.0
-# 再ビルド済みコンテナでは savemap <マップ名> も同じ保存先を使う
-```
-
-作成した地図をそのまま使うと正常に動作しないことがあります。ペイントアプリ等で、点のまばらな箇所を塗りつぶす、足跡を壁として誤認識した箇所を白く塗りつぶすなどの後処理を行うとよいです。
+作成した地図をそのまま使うとおそらくうまくいきません。ペイントアプリ等で、点のまばらな箇所を塗りつぶして走行不可と認識させる、足跡を壁として誤認識した箇所を白く塗りつぶすなどの処理を行うとよいです。
 
 ### 自律走行（Navigation2）
 
 保存したマップを使って、スタート地点とゴール地点を定めて自律走行させることができます。
 
 ```bash
-# サンプル地図（es.yaml）で起動する場合
+#サンプル地図で起動
 ros2 launch mirs nav_launch.py
 
 # コマンドラインでマップを指定する場合
@@ -297,20 +148,7 @@ Nav2は起動時にAMCLを地図全体の一様分布で自動初期化します
 2. 地図上で行きたい位置・向きをクリック＆ドラッグして指定
 3. 経路（グローバルパス／ローカルパス）が表示され、ロボットが自律的に走行を開始する
 
-### 本番一発起動（Nav2＋coverage＋BLE）
-
-清掃範囲の自動走行まで行う場合は `coverage` パッケージの本番launchを使います。
-詳細は [`coverage/README.md`](../coverage/README.md) を参照してください。
-
-```bash
-# RVizなし・BLEなしの手動テスト構成
-ros2 launch coverage production.launch.py use_rviz:=false enable_ble:=false
-```
-
-BLE実機なしで起動する場合は `enable_ble:=false` が必須です（GATT不在では
-`ble_receiver_node` が即死します）。清掃範囲は `/cleaning_zone` への投入で与えます。
-
-## API リファレンス（安定インターフェース）
+## API リファレンス
 
 このパッケージを直接編集せずに使うための契約です。下表の名前はバージョンをまたいで維持されます。
 拡張したい場合はこのAPI越しに別パッケージから利用してください。
@@ -424,23 +262,3 @@ IncludeLaunchDescription(
 - [Navigation2](https://navigation.ros.org/)
 - [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox)
 - [micro-ROS](https://micro.ros.org/)
-
-
-### 実機とGazeboの分離
-
-`mirs_launch.py`は子プロセスのROS_DOMAIN_IDを90に設定します。simulationは91を使います。
-端末でのtopic確認・rosbag記録にも対応するComposeサービス（実機は`ros`、Gazeboは`ros-simulation`）を使ってください。
-Foxgloveの待受ポートは実機8765、Gazebo8766です。同一Domain内では、一台分の機体・Nav2・地図作成のlaunchだけを起動します。
-
-速度指令は`cmd_vel_nav → cmd_vel_smoothed → cmd_vel_safe → cmd_vel`へ流れます。
-衝突監視の出力を`cmd_vel_nav`へ戻すと速度平滑化への循環が生じるため、別の名前を使います。
-`enable_scan_safety`の既定値は`enable_lidar`です。外部launchがLiDARドライバを起動する場合は、
-`enable_lidar:=false enable_scan_safety:=true`でスキャン監視を有効にできます。
-Nav2を無効にした状態では、この引数をtrueにしても安全ゲートは起動しません。
-
-`nav_launch.py`はEKFとIMU取付TFを有効にします。SLAMとNav2を使う場合は
-`enable_nav2:=true slam:=True enable_slam_toolbox:=false`とし、独立SLAMとAMCLによるmap→odomの二重配信を避けます。
-
-`nav2_params_file`を独自の設定へ差し替える場合も、衝突監視の出力を`cmd_vel_safe`に合わせてください。`cmd_vel`へ直接出すと最終安全ゲートと同じトピックへ二重に配信されます。
-
-AgentのESP32通信速度は`esp_baudrate`で指定する（既定921600 bps）。ESP32ファームの通信速度と一致させる。115200 bpsのファームでは`esp_baudrate:=115200`を指定する。
