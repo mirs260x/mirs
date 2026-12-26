@@ -1,5 +1,5 @@
 /** @file basic_command.cpp
- *  @brief /esp_cmd サービスで汎用コマンド（param1〜4）を単発送信するクライアント。
+ *  @brief /esp_cmd param1〜4を送信するクライアント。
  */
 #include <chrono>
 #include <cstdlib>

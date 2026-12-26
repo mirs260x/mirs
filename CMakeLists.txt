@@ -39,6 +39,18 @@ ament_target_dependencies(reboot
   mirs_msgs
 )
 
+add_executable(test src/test.cpp)
+ament_target_dependencies(update
+  rclcpp
+  mirs_msgs
+)
+
+add_executable(odometry_publisher src/odometry_publisher.cpp)
+ament_target_dependencies(reboot
+  rclcpp
+  mirs_msgs
+)
+
 install(TARGETS
   parameter_publisher
   update
