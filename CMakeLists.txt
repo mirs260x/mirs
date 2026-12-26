@@ -9,14 +9,20 @@ find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
 
-add_executable(parameter_publisher src/parameter_publisher.cpp)
-ament_target_dependencies(parameter_publisher
+add_executable(basic src/basic_command.cpp)
+ament_target_dependencies(basic
   rclcpp
   mirs_msgs
 )
 
-add_executable(basic src/basic_command.cpp)
-ament_target_dependencies(basic
+add_executable(reset src/encoder_reset.cpp)
+ament_target_dependencies(reset
+  rclcpp
+  mirs_msgs
+)
+
+add_executable(parameter_publisher src/parameter_publisher.cpp)
+ament_target_dependencies(parameter_publisher
   rclcpp
   mirs_msgs
 )
@@ -33,29 +39,18 @@ ament_target_dependencies(reboot
   mirs_msgs
 )
 
-add_executable(reset src/encoder_reset.cpp)
-ament_target_dependencies(reset
-  rclcpp
-  mirs_msgs
-)
-
-add_executable(scan_safety_guard src/scan_safety_guard.cpp)
-ament_target_dependencies(scan_safety_guard rclcpp sensor_msgs geometry_msgs)
-
 install(TARGETS
   parameter_publisher
   update
   reboot
   reset
   basic
-  scan_safety_guard
   DESTINATION lib/${PROJECT_NAME}
 )
 
 install(PROGRAMS
   scripts/linear_test.py
   scripts/rotate_test.py
-  scripts/trajectory_publisher.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -67,14 +62,9 @@ install(DIRECTORY
 )
 
 if(BUILD_TESTING)
-	set(ament_cmake_copyright_FOUND TRUE)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
-  add_test(NAME test_scan_safety_ros
-    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/scan_safety_integration.py
-      $<TARGET_FILE:scan_safety_guard>)
-  set_tests_properties(test_scan_safety_ros PROPERTIES TIMEOUT 25)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_mirs test
     TIMEOUT 60

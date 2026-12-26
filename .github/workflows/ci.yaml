@@ -2,13 +2,12 @@ name: ci
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 jobs:
   colcon-test:
-    # ROS 2 JazzyのUbuntuバイナリ配布対象に合わせる。
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
