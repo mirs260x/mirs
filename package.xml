@@ -35,6 +35,7 @@
   <exec_depend>sllidar_ros2</exec_depend>
   <exec_depend>foxglove_bridge</exec_depend>
 
+	<exec_depend>rmw_fastrtps_cpp</exec_depend>
   <exec_depend>dwb_core</exec_depend>
   <exec_depend>dwb_msgs</exec_depend>
   <exec_depend>tf_transformations</exec_depend>
