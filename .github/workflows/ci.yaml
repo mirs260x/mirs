@@ -14,9 +14,10 @@ jobs:
       - uses: ros-tooling/setup-ros@v0.7
         with:
           required-ros-distributions: jazzy
-      - name: Check ament_package
+      - name: Setup ROS Python path
+        shell: bash
         run: |
-          python3 -c "import ament_package; print(ament_package.__file__)"
+          source /opt/ros/jazzy/setup.bash
       - uses: ros-tooling/action-ros-ci@v0.4
         with:
           package-name: mirs
