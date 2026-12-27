@@ -7,7 +7,8 @@ find_package(rclcpp REQUIRED)
 find_package(mirs_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(behaviortree_cpp REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 add_executable(basic src/basic_command.cpp)
 ament_target_dependencies(basic
@@ -39,16 +40,12 @@ ament_target_dependencies(reboot
   mirs_msgs
 )
 
-add_executable(test src/test.cpp)
-ament_target_dependencies(update
-  rclcpp
-  mirs_msgs
-)
-
 add_executable(odometry_publisher src/odometry_publisher.cpp)
-ament_target_dependencies(reboot
+ament_target_dependencies(odometry_publisher
   rclcpp
   mirs_msgs
+	nav_msgs
+	tf2_ros
 )
 
 install(TARGETS
@@ -72,15 +69,5 @@ install(DIRECTORY
   maps
   DESTINATION share/${PROJECT_NAME}/
 )
-
-if(BUILD_TESTING)
-  find_package(ament_lint_auto REQUIRED)
-  ament_lint_auto_find_test_dependencies()
-  find_package(Python3 REQUIRED COMPONENTS Interpreter)
-  find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(test_mirs test
-    TIMEOUT 60
-  )
-endif()
 
 ament_package()

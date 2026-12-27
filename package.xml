@@ -6,7 +6,6 @@
   <description>MIRS for ROS 2</description>
   <maintainer email="6kam465@gmail.com">mirs260x</maintainer>
   <license>MIT</license>
-  <author>mirs260x</author>
   <author>mirs240x</author>
   <author>mirs2502</author>
   <author>mirs260x</author>
@@ -18,15 +17,15 @@
   <depend>mirs_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
+	<depend>nav_msgs</depend>
   <depend>behaviortree_cpp</depend>
-  <depend>nav_msgs</depend>
+	<depend>tf2_ros</depend>
   <exec_depend>robot_localization</exec_depend>
   <exec_depend>diagnostic_updater</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
   <exec_depend>nav2_common</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
-  <exec_depend>tf2_ros</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>launch_xml</exec_depend>
@@ -43,7 +42,6 @@
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
-  <test_depend>rclpy</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
