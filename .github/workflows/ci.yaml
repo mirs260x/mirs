@@ -12,6 +12,15 @@ jobs:
     container: ros: jazzy
     steps:
       - uses: actions/checkout@v4
+      - name: 環境確認
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          echo "PYTHONPATH=$PYTHONPATH"
+          which -a python3
+          dpkg -l ros-jazzy-ament-package || true
+          /usr/bin/python3 -c "import ament_package; print(ament_package.__file__)" || true
+
       - name: install depend packages
         working-directory: ros_ws
         shell: bash
