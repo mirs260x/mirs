@@ -30,7 +30,7 @@ jobs:
       - name: List packages
         run:  |
           source /opt/ros/jazzy/setup.bash
-          colcon List
+          colcon list
 
       - name: Build
         run: |
