@@ -9,7 +9,7 @@ on:
 jobs:
   colcon-test:
     runs-on: ubuntu-24.04
-    container: ros: jazzy
+    container: ros:jazzy
     steps:
       - uses: actions/checkout@v4
       - name: 環境確認
