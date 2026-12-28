@@ -1,8 +1,12 @@
 name: ROS 2 CI
 
 on:
-  push: main
-  pull_request: main
+  push:
+    branchs:
+      - main
+  pull_request:
+    branchs:
+      - main
 
 jobs:
   colcon-test:
