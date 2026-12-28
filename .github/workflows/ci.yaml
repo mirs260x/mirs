@@ -28,6 +28,7 @@ jobs:
           rosdep install --from-paths . --ignore-src -r -y
 
       - name: List packages
+        shell: bash
         run:  |
           source /opt/ros/jazzy/setup.bash
           colcon list
