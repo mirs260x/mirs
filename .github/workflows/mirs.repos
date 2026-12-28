@@ -2,4 +2,14 @@ repositories:
   mirs_msgs:
     type: git
     url: https://github.com/mirs260x/mirs_msgs.git
-    version: develop
+    version: main
+
+  micro_ros_agent:
+    type: git
+    url: https://github.com/micro-ROS/micro-ROS-Agent.git
+    version: jazzy
+
+  sllidar_ros2:
+    type: git
+    url: https://github.com/Slamtec/sllidar_ros2.git
+    version: main

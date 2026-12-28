@@ -1,37 +1,38 @@
-name: ci
+name: ROS 2 CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  push: main
+  pull_request: main
 
 jobs:
   colcon-test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     container: ros:jazzy
+
     steps:
-      - uses: actions/checkout@v4
-      - name: 環境確認
-        shell: bash
-        run: |
-          source /opt/ros/jazzy/setup.bash
-          echo "PYTHONPATH=$PYTHONPATH"
-          which -a python3
-          dpkg -l ros-jazzy-ament-package || true
-          /usr/bin/python3 -c "import ament_package; print(ament_package.__file__)" || true
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: install depend packages
-        working-directory: ros_ws
-        shell: bash
+      - name: Import dependencies
         run: |
-          apt update
+          vcs import src < dependencies.repos
+
+      - name: Install dependencies
+        run: |
+          apt-get update
           rosdep update
-          rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+          rosdep install --from-paths . --ignore-src -r -y
 
-      - name: build
-        working-directory: ros_ws
-        shell: bash
+      - name: Build
         run: |
           source /opt/ros/jazzy/setup.bash
-          colcon build --packages-up-to mirs --symulink-install 
+          colcon build
+        shell: bash
+
+      - name: Test
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          colcon test
+          colcon test-result --verbose
+        shell: bash
