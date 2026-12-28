@@ -16,37 +16,34 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          path: ros_ws/src/mirs
 
       - name: Import dependencies
+        shell: bash
         run: |
-          vcs import src < dependencies.repos
+          mkdir -p ros_ws/src
+          vcs import ros_ws/src < ros_ws/src/mirs/dependencies.repos
 
       - name: Install dependencies
+        shell: bash
         run: |
           apt-get update
           rosdep update
           rosdep install --from-paths . --ignore-src -r -y
 
-      - name: Debug workspace
-        shell: bash
-        run: |
-          pwd
-          ls -la
-          ls -la src
-          find src -name package.xml
-          find . -name COLCON_IGNORE
-          colcon list
-
       - name: Build
+        working-directory: ros_ws
+        shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           colcon build
-        shell: bash
 
       - name: Test
+        working-directory: ros_ws
+        shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
           colcon test
           colcon test-result --verbose
-        shell: bash
