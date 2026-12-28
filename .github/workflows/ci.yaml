@@ -30,7 +30,7 @@ jobs:
           rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 
       - name: build
-        working-direcotry: ros_ws
+        working-directory: ros_ws
         shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
