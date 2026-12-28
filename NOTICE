@@ -1,5 +1,5 @@
 MIRS Project (mirs260x)
-Copyright (c) 2026 MIRS Tanq Team A
+Copyright (c) 2026 mirs260x
 
 このプロジェクトは、以下のリポジトリからの派生および統合によって構成されています：
 
@@ -16,7 +16,7 @@ Copyright (c) 2026 MIRS Tanq Team A
            https://github.com/mirs240x/mirs_slam_navigation
    - Licensed under MIT License
 
-現在のプロジェクト（mirs260x）は、MIRS Tanq Team Aによってこれらをさらに改変・統合したものです。
+mirs260xによってこれらをさらに改変・統合したものです。
 すべてのコンポーネントはMITライセンスの下で提供されています。
 詳細については、ルートディレクトリのLICENSEファイルを参照してください。
 
@@ -27,4 +27,4 @@ Copyright (c) 2026 MIRS Tanq Team A
 - config/slam/slam_toolbox_config.yaml
   - 派生元: SteveMacenski/slam_toolbox (LGPL-2.1)
   - ファイル先頭のSPDX表記に従うこと。ライセンス文は LICENSES/LGPL-2.1.txt。
-- 改変時は各ファイル先頭コメントに日付を追記すること（Apache-2.0 §4(b)、LGPL-2.1 §2(c)対応）。詳細履歴は git log で確認する。
+- 改変時は各ファイル先頭コメントに日付を追記すること（Apache-2.0 §4(b)、LGPL-2.1 §2(c)対応）。詳細履歴は git log でご確認いただきたいです。
