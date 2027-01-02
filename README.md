@@ -1,26 +1,30 @@
-- Ubuntu 22.04 または Ubuntu 24.04（WSL 可）
-- それぞれのUbuntu バージョンに合わせたROS2 humble / jazzy 環境 もしくはそれに準じたdocker環境 mirs_container
+# mirs
 
-docker(仮想環境)を使うか生環境を使うか選ぶことができます。
+## 動作を想定している環境
 
+- Ubuntu 24.04（WSL 可）
+- mirs_containerによるdocker環境
+
+- rplidar s1
+- esp32 devkit c
+
+## 使い方
 ### ワークスペースの作成とリポジトリのクローン
 
 ```bash
-mkdir -p mirs_workspace/src/
-cd mirs_workspace/src/
+mkdir -p ws/src/
+cd ws/src/
 
-# 自前パッケージ一式
-# 使用する ROS 2 ディストリビューションに応じて jazzy/humble を適宜読み替えてください
 git clone https://github.com/mirs260x/mirs.git
 git clone https://github.com/mirs260x/mirs_msgs.git
-
+# lidarのros2パッケージです
+git clone https://github.com/Slamtec/sllidar_ros2
 git clone -b jazzy https://github.com/micro-ROS/micro-ROS-Agent.git
-git clone <LiDAR用ROS 2ドライバのGit URL>
 
+# wsまで飛んでね
+# ビルドはws直下で行ってください
 cd ../..
 ```
-
-Nav2本体（`nav2_bringup` 等）は `package.xml` の依存宣言により次の `rosdep install` で入ります。
 
 ### ビルド
 
@@ -29,6 +33,7 @@ Nav2本体（`nav2_bringup` 等）は `package.xml` の依存宣言により次�
 rosdep update
 
 # 依存パッケージのインストール
+# slam_toolboxやnav2はrosdepで管理しているよ
 rosdep install --from-path src --ignore-src -r -y
 
 # 全パッケージのビルド
@@ -40,7 +45,8 @@ source install/setup.bash
 
 ### ESP32 と LiDAR の準備
 
-ESP32には事前にmirs_espもしくはmirs_esp_pioを送信してください。
+ESP32には事前にmirs_esp_pioを送信してください。
+
 
 LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`、…と番号が振られます。
 
@@ -49,10 +55,9 @@ LinuxではUSBシリアル機器は接続順に `/dev/ttyUSB0`、`/dev/ttyUSB1`�
 | LiDAR | `/dev/ttyUSB0` |
 | ESP32 | `/dev/ttyUSB1` |
 
-
-#### 順序を変えた場合の起動方法
-
-引数で上書きすることでポート番号にかかわらず起動できます。
+デフォルトは0がLiDARで、1がESP32です。
+引数で上書きすることでポート番号にかかわらず起動することもできますが面倒くさいので推奨しません。
+一応やり方↓
 
 ```bash
 # 逆順に挿した場合（LiDAR=USB1、ESP32=USB0）の場合
